@@ -291,18 +291,56 @@ a { color: inherit; text-decoration: none; }
   margin-left: auto;
 }
 
-/* ── Grille masonry de la galerie ── */
+/* ════════════════════════════════════════════════
+   GALERIE — Layout éditorial en lignes
+   Alternance : 1 pleine | 2 colonnes | 3 colonnes
+   Le pattern se répète tous les 6 photos.
+════════════════════════════════════════════════ */
+
 .galerie-grid {
-  column-count: 3;
-  column-gap: 16px;
+  display: grid;
+  /* 6 colonnes de base → permet 1, 2 ou 3 images par ligne */
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
   padding: 0 40px 80px;
   max-width: 1400px;
   margin: 0 auto;
 }
 
+/* ── Pattern de base (items 1-6, 7-12, …) ── */
+
+/* Photo 1 → pleine largeur (6 colonnes), ratio cinéma */
+.galerie-item:nth-child(6n+1) {
+  grid-column: span 6;
+}
+.galerie-item:nth-child(6n+1) .galerie-img-wrap {
+  aspect-ratio: 21/8;
+}
+
+/* Photos 2-3 → deux colonnes (3 colonnes chacune), ratio paysage */
+.galerie-item:nth-child(6n+2),
+.galerie-item:nth-child(6n+3) {
+  grid-column: span 3;
+}
+.galerie-item:nth-child(6n+2) .galerie-img-wrap,
+.galerie-item:nth-child(6n+3) .galerie-img-wrap {
+  aspect-ratio: 4/3;
+}
+
+/* Photos 4-6 → trois colonnes (2 colonnes chacune), ratio portrait */
+.galerie-item:nth-child(6n+4),
+.galerie-item:nth-child(6n+5),
+.galerie-item:nth-child(6n+6) {
+  grid-column: span 2;
+}
+.galerie-item:nth-child(6n+4) .galerie-img-wrap,
+.galerie-item:nth-child(6n+5) .galerie-img-wrap,
+.galerie-item:nth-child(6n+6) .galerie-img-wrap {
+  aspect-ratio: 2/3;
+}
+
+/* ── Item de base ── */
 .galerie-item {
-  break-inside: avoid;
-  margin-bottom: 16px;
   position: relative;
   border-radius: var(--radius);
   overflow: hidden;
@@ -310,29 +348,122 @@ a { color: inherit; text-decoration: none; }
   animation: fadeUp 0.6s var(--ease) both;
 }
 
-.galerie-item:nth-child(1) { animation-delay: 0.05s; }
-.galerie-item:nth-child(2) { animation-delay: 0.1s; }
-.galerie-item:nth-child(3) { animation-delay: 0.15s; }
-.galerie-item:nth-child(4) { animation-delay: 0.2s; }
-.galerie-item:nth-child(5) { animation-delay: 0.25s; }
-.galerie-item:nth-child(6) { animation-delay: 0.3s; }
+/* Délais d'animation progressifs */
+.galerie-item:nth-child(1)  { animation-delay: 0.04s; }
+.galerie-item:nth-child(2)  { animation-delay: 0.1s;  }
+.galerie-item:nth-child(3)  { animation-delay: 0.16s; }
+.galerie-item:nth-child(4)  { animation-delay: 0.22s; }
+.galerie-item:nth-child(5)  { animation-delay: 0.28s; }
+.galerie-item:nth-child(6)  { animation-delay: 0.34s; }
+.galerie-item:nth-child(7)  { animation-delay: 0.1s;  }
+.galerie-item:nth-child(8)  { animation-delay: 0.16s; }
+.galerie-item:nth-child(9)  { animation-delay: 0.22s; }
+.galerie-item:nth-child(10) { animation-delay: 0.28s; }
+.galerie-item:nth-child(11) { animation-delay: 0.34s; }
+.galerie-item:nth-child(12) { animation-delay: 0.4s;  }
 
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(24px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
-.galerie-item img {
+/* Wrapper interne pour contrôler le ratio */
+.galerie-img-wrap {
   width: 100%;
-  height: auto;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Fix : les images directes dans .galerie-item (HTML sans wrapper) */
+.galerie-item {
+  /* On utilise l'aspect-ratio sur l'item lui-même pour les img directes */
+}
+
+/* Pleine largeur */
+.galerie-item:nth-child(6n+1) {
+  aspect-ratio: 21/8;
+}
+/* Deux colonnes */
+.galerie-item:nth-child(6n+2),
+.galerie-item:nth-child(6n+3) {
+  aspect-ratio: 4/3;
+}
+/* Trois colonnes */
+.galerie-item:nth-child(6n+4),
+.galerie-item:nth-child(6n+5),
+.galerie-item:nth-child(6n+6) {
+  aspect-ratio: 2/3;
+}
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   display: block;
   filter: grayscale(15%);
-  transition: filter 0.4s, transform 0.5s var(--ease);
+  transition: filter 0.5s var(--ease), transform 0.6s var(--ease);
 }
-.galerie-item:hover img { filter: grayscale(0%); transform: scale(1.03); }
+
+/* Image directe dans galerie-item (sans wrapper) */
+.galerie-item > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(15%);
+  transition: filter 0.5s var(--ease), transform 0.6s var(--ease);
+}
+
+.galerie-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(15%);
+  transition: filter 0.5s var(--ease), transform 0.6s var(--ease);
+}
+
+/* Hover : dézoom doux + désaturation annulée */
+.galerie-item:hover > img,
+.galerie-item:hover .galerie-img-wrap img {
+  filter: grayscale(0%) brightness(0.82);
+  transform: scale(1.04);
+}
+
+/* Overlay fin au survol */
+.galerie-item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(11,11,11,0);
+  transition: background 0.4s var(--ease);
+  pointer-events: none;
+  z-index: 1;
+}
+.galerie-item:hover::after {
+  background: rgba(11,11,11,0.28);
+}
+
+/* Ligne dorée en bas au survol */
+.galerie-item::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--accent);
+  transition: width 0.4s var(--ease);
+  z-index: 2;
+}
+.galerie-item:hover::before {
+  width: 100%;
+}
 
 .galerie-fallback {
-  aspect-ratio: 3/4;
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
   background: linear-gradient(
     135deg,
     hsl(calc(var(--n) * 40), 10%, 15%) 0%,
@@ -800,7 +931,20 @@ a.info-val:hover { color: var(--accent); }
     grid-template-columns: 260px 1fr;
     gap: 48px;
   }
-  .galerie-grid { column-count: 2; }
+  /* Tablette : 2 cols → items s'adaptent sur 4 colonnes de base */
+  .galerie-grid { grid-template-columns: repeat(4, 1fr); }
+  .galerie-item:nth-child(6n+1) { grid-column: span 4; aspect-ratio: 16/6; }
+  .galerie-item:nth-child(6n+1) .galerie-img-wrap { aspect-ratio: 16/6; }
+  .galerie-item:nth-child(6n+2),
+  .galerie-item:nth-child(6n+3) { grid-column: span 2; aspect-ratio: 4/3; }
+  .galerie-item:nth-child(6n+4),
+  .galerie-item:nth-child(6n+5),
+  .galerie-item:nth-child(6n+6) { grid-column: span 2; aspect-ratio: 3/2; }
+  .galerie-item:nth-child(6n+2) .galerie-img-wrap,
+  .galerie-item:nth-child(6n+3) .galerie-img-wrap { aspect-ratio: 4/3; }
+  .galerie-item:nth-child(6n+4) .galerie-img-wrap,
+  .galerie-item:nth-child(6n+5) .galerie-img-wrap,
+  .galerie-item:nth-child(6n+6) .galerie-img-wrap { aspect-ratio: 3/2; }
 }
 
 /* ════════════════════════════════════════════════
@@ -846,9 +990,28 @@ a.info-val:hover { color: var(--accent); }
   .grid-section { padding: 0 12px 60px; }
   .photo-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
 
-  /* Galerie */
+  /* Galerie mobile : 2 colonnes uniformes */
   .galerie-header { padding: 100px 20px 32px; gap: 16px; }
-  .galerie-grid { column-count: 1; padding: 0 12px 60px; }
+  .galerie-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    padding: 0 12px 60px;
+  }
+  .galerie-item:nth-child(6n+1),
+  .galerie-item:nth-child(6n+2),
+  .galerie-item:nth-child(6n+3),
+  .galerie-item:nth-child(6n+4),
+  .galerie-item:nth-child(6n+5),
+  .galerie-item:nth-child(6n+6) {
+    grid-column: span 1;
+    aspect-ratio: 1/1;
+  }
+  .galerie-item:nth-child(6n+1) .galerie-img-wrap,
+  .galerie-item:nth-child(6n+2) .galerie-img-wrap,
+  .galerie-item:nth-child(6n+3) .galerie-img-wrap,
+  .galerie-item:nth-child(6n+4) .galerie-img-wrap,
+  .galerie-item:nth-child(6n+5) .galerie-img-wrap,
+  .galerie-item:nth-child(6n+6) .galerie-img-wrap { aspect-ratio: 1/1; }
 
   /* About vidéo */
   .video-content { left: 20px; bottom: 60px; }
